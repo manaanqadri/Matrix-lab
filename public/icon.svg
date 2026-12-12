@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0d1533" />
+      <stop offset="100%" stop-color="#1e1348" />
+    </linearGradient>
+    <linearGradient id="accent" x1="20" y1="20" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8b5cf6" />
+      <stop offset="100%" stop-color="#22d3ee" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)" />
+  <rect x="4" y="4" width="120" height="120" rx="24" stroke="#8b5cf6" stroke-opacity="0.35" stroke-width="2" />
+  <!-- Left bracket -->
+  <path d="M36 28H24V100H36" stroke="url(#accent)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Right bracket -->
+  <path d="M92 28H104V100H92" stroke="url(#accent)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Matrix nodes -->
+  <circle cx="48" cy="46" r="7" fill="#c4b5fd" />
+  <circle cx="80" cy="46" r="7" fill="#22d3ee" />
+  <circle cx="48" cy="82" r="7" fill="#22d3ee" />
+  <circle cx="80" cy="82" r="7" fill="#a855f7" />
+</svg>
