@@ -2,19 +2,18 @@ import React, { useEffect, useState } from 'react';
 import { Sidebar, Topbar, MobileBottomNav, SavedLibraryDrawer } from './components/Navigation';
 import DashboardOverview from './modules/DashboardOverview';
 import MatrixCreatorModule from './modules/MatrixCreatorModule';
-import AddSubModule from './modules/AddSubModule';
+import AdditionModule from './modules/AdditionModule';
+import SubtractionModule from './modules/SubtractionModule';
 import MultiplyModule from './modules/MultiplyModule';
-import ScalarModule from './modules/ScalarModule';
 import TransposeModule from './modules/TransposeModule';
-import DeterminantModule from './modules/DeterminantModule';
-import InverseModule from './modules/InverseModule';
-import DetectorModule from './modules/DetectorModule';
-import EigenModule from './modules/EigenModule';
+import LinearSolverModule from './modules/LinearSolverModule';
+import LearningModule from './modules/LearningModule';
 import { resizeGrid } from './engine/matrixMath';
 import {
   INITIAL_SAVED_MATRICES,
   BINARY_SAMPLES,
   SINGLE_MATRIX_SAMPLES,
+  LINEAR_SOLVER_SAMPLES,
 } from './engine/samples';
 
 const STORAGE_KEY = 'matrixlab_saved_matrices_v1';
@@ -53,20 +52,17 @@ export default function App() {
     ['1', '3', '1'],
     ['0', '1', '2'],
   ]);
-  const [addSubA, setAddSubA] = useState(() => cloneGrid(BINARY_SAMPLES.addSub[0].A));
-  const [addSubB, setAddSubB] = useState(() => cloneGrid(BINARY_SAMPLES.addSub[0].B));
+  const [addA, setAddA] = useState(() => cloneGrid(BINARY_SAMPLES.addSub[0].A));
+  const [addB, setAddB] = useState(() => cloneGrid(BINARY_SAMPLES.addSub[0].B));
+  const [subA, setSubA] = useState(() => cloneGrid(BINARY_SAMPLES.addSub[0].A));
+  const [subB, setSubB] = useState(() => cloneGrid(BINARY_SAMPLES.addSub[0].B));
   const [mulA, setMulA] = useState(() => cloneGrid(BINARY_SAMPLES.multiply[0].A));
   const [mulB, setMulB] = useState(() => cloneGrid(BINARY_SAMPLES.multiply[0].B));
-  const [scalarGrid, setScalarGrid] = useState(() => cloneGrid(SINGLE_MATRIX_SAMPLES.scalar[0].grid));
   const [transposeGrid, setTransposeGrid] = useState(() =>
     cloneGrid(SINGLE_MATRIX_SAMPLES.transpose[0].grid)
   );
-  const [detGrid, setDetGrid] = useState(() => cloneGrid(SINGLE_MATRIX_SAMPLES.determinant[1].grid));
-  const [invGrid, setInvGrid] = useState(() => cloneGrid(SINGLE_MATRIX_SAMPLES.inverse[0].grid));
-  const [detectorGrid, setDetectorGrid] = useState(() =>
-    cloneGrid(SINGLE_MATRIX_SAMPLES.detector[0].grid)
-  );
-  const [eigenGrid, setEigenGrid] = useState(() => cloneGrid(SINGLE_MATRIX_SAMPLES.eigen[0].grid));
+  const [solverA, setSolverA] = useState(() => cloneGrid(LINEAR_SOLVER_SAMPLES[1].A));
+  const [solverB, setSolverB] = useState(() => [...LINEAR_SOLVER_SAMPLES[1].b]);
 
   const handleSaveMatrix = (name, grid) => {
     const newEntry = {
@@ -81,48 +77,44 @@ export default function App() {
     setSavedMatrices((prev) => prev.filter((item) => item.id !== id));
   };
 
+  const navigateTo = (id) => {
+    setActiveModule(id);
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const handleSendToModule = (grid, targetModule) => {
     const copy = cloneGrid(grid);
-    const makeSquareCopy = (g) => {
-      if (g.length === g[0].length) return g;
-      const n = Math.min(8, Math.max(g.length, g[0].length));
-      return resizeGrid(g, n, n, '0');
-    };
 
     switch (targetModule) {
       case 'creator':
         setCreatorGrid(copy);
         break;
-      case 'add-sub':
-        setAddSubA(copy);
-        setAddSubB((prev) => resizeGrid(prev, copy.length, copy[0].length, '0'));
+      case 'add':
+        setAddA(copy);
+        setAddB((prev) => resizeGrid(prev, copy.length, copy[0].length, '0'));
+        break;
+      case 'subtract':
+        setSubA(copy);
+        setSubB((prev) => resizeGrid(prev, copy.length, copy[0].length, '0'));
         break;
       case 'multiply':
         setMulA(copy);
         break;
-      case 'scalar':
-        setScalarGrid(copy);
-        break;
       case 'transpose':
         setTransposeGrid(copy);
         break;
-      case 'determinant':
-        setDetGrid(makeSquareCopy(copy));
-        break;
-      case 'inverse':
-        setInvGrid(makeSquareCopy(copy));
-        break;
-      case 'detector':
-        setDetectorGrid(copy);
-        break;
-      case 'eigen':
-        setEigenGrid(makeSquareCopy(copy));
+      case 'linear-solver':
+        setSolverA(copy);
+        setSolverB((prev) =>
+          Array.from({ length: copy.length }, (_, i) => (prev[i] !== undefined ? prev[i] : '0'))
+        );
         break;
       default:
         break;
     }
-    setActiveModule(targetModule);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigateTo(targetModule);
   };
 
   const renderModule = () => {
@@ -130,10 +122,7 @@ export default function App() {
       case 'dashboard':
         return (
           <DashboardOverview
-            onSelectModule={(id) => {
-              setActiveModule(id);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            onSelectModule={navigateTo}
             savedMatrices={savedMatrices}
             onSendMatrix={handleSendToModule}
           />
@@ -148,13 +137,24 @@ export default function App() {
             onSendToModule={handleSendToModule}
           />
         );
-      case 'add-sub':
+      case 'add':
         return (
-          <AddSubModule
-            gridA={addSubA}
-            onChangeA={setAddSubA}
-            gridB={addSubB}
-            onChangeB={setAddSubB}
+          <AdditionModule
+            gridA={addA}
+            onChangeA={setAddA}
+            gridB={addB}
+            onChangeB={setAddB}
+            savedMatrices={savedMatrices}
+            onSaveMatrix={handleSaveMatrix}
+          />
+        );
+      case 'subtract':
+        return (
+          <SubtractionModule
+            gridA={subA}
+            onChangeA={setSubA}
+            gridB={subB}
+            onChangeB={setSubB}
             savedMatrices={savedMatrices}
             onSaveMatrix={handleSaveMatrix}
           />
@@ -170,15 +170,6 @@ export default function App() {
             onSaveMatrix={handleSaveMatrix}
           />
         );
-      case 'scalar':
-        return (
-          <ScalarModule
-            grid={scalarGrid}
-            onChangeGrid={setScalarGrid}
-            savedMatrices={savedMatrices}
-            onSaveMatrix={handleSaveMatrix}
-          />
-        );
       case 'transpose':
         return (
           <TransposeModule
@@ -188,39 +179,18 @@ export default function App() {
             onSaveMatrix={handleSaveMatrix}
           />
         );
-      case 'determinant':
+      case 'linear-solver':
         return (
-          <DeterminantModule
-            grid={detGrid}
-            onChangeGrid={setDetGrid}
+          <LinearSolverModule
+            gridA={solverA}
+            onChangeA={setSolverA}
+            vectorB={solverB}
+            onChangeB={setSolverB}
             savedMatrices={savedMatrices}
           />
         );
-      case 'inverse':
-        return (
-          <InverseModule
-            grid={invGrid}
-            onChangeGrid={setInvGrid}
-            savedMatrices={savedMatrices}
-            onSaveMatrix={handleSaveMatrix}
-          />
-        );
-      case 'detector':
-        return (
-          <DetectorModule
-            grid={detectorGrid}
-            onChangeGrid={setDetectorGrid}
-            savedMatrices={savedMatrices}
-          />
-        );
-      case 'eigen':
-        return (
-          <EigenModule
-            grid={eigenGrid}
-            onChangeGrid={setEigenGrid}
-            savedMatrices={savedMatrices}
-          />
-        );
+      case 'learning':
+        return <LearningModule onSelectModule={navigateTo} />;
       default:
         return null;
     }
@@ -230,10 +200,7 @@ export default function App() {
     <div className="app-shell">
       <Sidebar
         activeModule={activeModule}
-        onSelectModule={(id) => {
-          setActiveModule(id);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        onSelectModule={navigateTo}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         savedCount={savedMatrices.length}
@@ -254,10 +221,7 @@ export default function App() {
 
       <MobileBottomNav
         activeModule={activeModule}
-        onSelectModule={(id) => {
-          setActiveModule(id);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        onSelectModule={navigateTo}
         onOpenAllModules={() => setSidebarOpen(true)}
       />
 

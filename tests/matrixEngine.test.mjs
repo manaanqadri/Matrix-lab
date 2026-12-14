@@ -4,17 +4,22 @@ import {
   validateMatrixGrid,
   addOrSubtractMatrices,
   multiplyMatrices,
-  scalarMultiplyMatrix,
   transposeMatrix,
-  calculateDeterminant,
-  calculateInverse,
-  detectMatrixTypes,
-  calculateEigen,
 } from '../src/engine/matrixMath.js';
+import * as matrixMath from '../src/engine/matrixMath.js';
+import { solveLinearSystem, parseLinearEquations } from '../src/engine/linearSolver.js';
+import { MATRIX_LESSONS } from '../src/engine/lessons.js';
 
 function approx(a, b, tol = 1e-6) {
   assert.ok(Math.abs(a - b) <= tol, `Expected ${a} ≈ ${b}`);
 }
+
+// Ensure removed operations are not exported
+assert.equal(matrixMath.scalarMultiplyMatrix, undefined);
+assert.equal(matrixMath.calculateDeterminant, undefined);
+assert.equal(matrixMath.calculateInverse, undefined);
+assert.equal(matrixMath.detectMatrixTypes, undefined);
+assert.equal(matrixMath.calculateEigen, undefined);
 
 // 1. Input parsing & validation
 {
@@ -32,7 +37,7 @@ function approx(a, b, tol = 1e-6) {
   assert.deepEqual(valid.matrix, [[1, 0.5], [-3, 4]]);
 }
 
-// 2. Addition & Subtraction
+// 2 & 3. Addition & Subtraction
 {
   const A = [[1, 2], [3, 4]];
   const B = [[5, -1], [0, 2]];
@@ -48,7 +53,7 @@ function approx(a, b, tol = 1e-6) {
   assert.equal(mismatch.ok, false);
 }
 
-// 3. Matrix Multiplication
+// 4. Matrix Multiplication
 {
   const A = [[1, 2, -1], [3, 0, 4]];
   const B = [[2, 1], [-1, 3], [4, 0]];
@@ -58,15 +63,6 @@ function approx(a, b, tol = 1e-6) {
 
   const bad = multiplyMatrices([[1, 2]], [[1, 2]]);
   assert.equal(bad.ok, false);
-}
-
-// 4. Scalar Multiplication
-{
-  const res = scalarMultiplyMatrix(2, [[1, -2], [3, 4]]);
-  assert.equal(res.ok, true);
-  assert.deepEqual(res.result, [[2, -4], [6, 8]]);
-  approx(res.detBefore, 10);
-  approx(res.detAfter, 40);
 }
 
 // 5. Transpose
@@ -82,114 +78,99 @@ function approx(a, b, tol = 1e-6) {
   assert.equal(skew.isSkewSymmetric, true);
 }
 
-// 6. Determinant
+// 6. Linear Equation Solver (Gaussian & Gauss-Jordan)
 {
-  const d2 = calculateDeterminant([[4, 2], [1, 3]]);
-  assert.equal(d2.ok, true);
-  approx(d2.determinant, 10);
+  // 2x2 unique with row swap needed
+  const swapGj = solveLinearSystem([[0, 1], [1, 1]], [2, 3], 'gauss-jordan');
+  assert.equal(swapGj.ok, true);
+  assert.equal(swapGj.status, 'unique');
+  approx(swapGj.solutionVector[0], 1);
+  approx(swapGj.solutionVector[1], 2);
 
-  const d3 = calculateDeterminant([[2, -1, 3], [0, 4, 1], [5, 2, -2]]);
-  assert.equal(d3.ok, true);
-  approx(d3.determinant, -85);
+  // 3x3 unique (both methods)
+  const A3 = [[2, 1, -1], [-3, -1, 2], [-2, 1, 2]];
+  const b3 = [8, -11, -3];
+  for (const method of ['gauss-jordan', 'gaussian']) {
+    const res = solveLinearSystem(A3, b3, method);
+    assert.equal(res.ok, true);
+    assert.equal(res.status, 'unique');
+    approx(res.solutionVector[0], 2);
+    approx(res.solutionVector[1], 3);
+    approx(res.solutionVector[2], -1);
+    assert.ok(res.maxResidual < 1e-9);
+    assert.ok(res.steps.length > 0);
+    if (method === 'gaussian') {
+      assert.equal(res.backSubSteps.length, 3);
+    }
+  }
 
-  const d4 = calculateDeterminant([
-    [2, 1, 0, 1],
-    [1, 3, 1, 0],
-    [0, 1, 2, 1],
-    [1, 0, 1, 3],
-  ]);
-  assert.equal(d4.ok, true);
-  approx(d4.determinant, 12);
+  // 4x4 unique
+  const A4 = [[2, 1, -1, 1], [1, 3, 2, -1], [0, 1, 3, 2], [1, -1, 1, 4]];
+  const b4 = [5, 7, 9, 8];
+  const res4 = solveLinearSystem(A4, b4, 'gauss-jordan');
+  assert.equal(res4.ok, true);
+  assert.equal(res4.status, 'unique');
+  approx(res4.solutionVector[0], 1);
+  approx(res4.solutionVector[1], 2);
+  approx(res4.solutionVector[2], 1);
+  approx(res4.solutionVector[3], 2);
 
-  const nonSq = calculateDeterminant([[1, 2, 3]]);
-  assert.equal(nonSq.ok, false);
+  // Infinitely many solutions
+  const AInf = [[1, 2, -1], [2, 4, -2], [1, 1, 0]];
+  const bInf = [3, 6, 2];
+  const resInf = solveLinearSystem(AInf, bInf, 'gaussian');
+  assert.equal(resInf.ok, true);
+  assert.equal(resInf.status, 'infinite');
+  assert.equal(resInf.freeCount, 1);
+  assert.equal(resInf.parametricVariables.length, 3);
+
+  // Inconsistent system (no solution)
+  const AInc = [[1, 1, 1], [2, 2, 2], [1, -1, 2]];
+  const bInc = [4, 10, 3];
+  const resInc = solveLinearSystem(AInc, bInc, 'gauss-jordan');
+  assert.equal(resInc.ok, true);
+  assert.equal(resInc.status, 'inconsistent');
+  assert.ok(resInc.rankA < resInc.rankAug);
+
+  // Equation text parser
+  const parsed = parseLinearEquations('2x + y - z = 8\n-3x - y + 2z = -11\n-2x + y + 2z = -3');
+  assert.equal(parsed.ok, true);
+  assert.deepEqual(parsed.varNames, ['x', 'y', 'z']);
+  assert.deepEqual(parsed.gridB, ['8', '-11', '-3']);
+
+  const badEq = parseLinearEquations('2x + y');
+  assert.equal(badEq.ok, false);
 }
 
-// 7. Inverse
+// 7. Learning Mode curriculum validation
 {
-  const inv = calculateInverse([[4, 7], [2, 6]]);
-  assert.equal(inv.ok, true);
-  approx(inv.result[0][0], 0.6);
-  approx(inv.result[0][1], -0.7);
-  approx(inv.result[1][0], -0.2);
-  approx(inv.result[1][1], 0.4);
-  assert.ok(inv.maxResidual < 1e-10);
-
-  const sing = calculateInverse([[1, 2], [2, 4]]);
-  assert.equal(sing.ok, false);
-  assert.equal(sing.singular, true);
+  assert.equal(MATRIX_LESSONS.length, 12);
+  const expectedTitles = [
+    'Introduction to Matrices',
+    'Types of Matrices',
+    'Matrix Order (Rows and Columns)',
+    'Matrix Addition',
+    'Matrix Subtraction',
+    'Matrix Multiplication',
+    'Matrix Transpose',
+    'Determinants',
+    'Inverse of a Matrix',
+    'Rank and Trace',
+    'Eigenvalues and Eigenvectors',
+    'Linear Equations',
+  ];
+  assert.deepEqual(
+    MATRIX_LESSONS.map((l) => l.title),
+    expectedTitles
+  );
+  for (const lesson of MATRIX_LESSONS) {
+    assert.ok(lesson.definition.length > 10);
+    assert.ok(lesson.formula.length > 3);
+    assert.ok(lesson.example.steps.length >= 2);
+    assert.ok(lesson.example.answer.length > 2);
+    assert.ok(lesson.explanation.length > 20);
+    assert.ok(!/scalar/i.test(JSON.stringify(lesson)), `Lesson "${lesson.title}" must not reference scalar`);
+  }
 }
 
-// 8. Matrix Type Detector
-{
-  const ortho = detectMatrixTypes([[0.6, -0.8], [0.8, 0.6]]);
-  assert.ok(ortho.detected.some((d) => d.name === 'Orthogonal Matrix'));
-
-  const spd = detectMatrixTypes([[4, 1, 0], [1, 3, 1], [0, 1, 2]]);
-  assert.ok(spd.detected.some((d) => d.name === 'Positive Definite'));
-
-  const nilp = detectMatrixTypes([[0, 1, 2], [0, 0, 3], [0, 0, 0]]);
-  assert.ok(nilp.detected.some((d) => d.name === 'Nilpotent Matrix'));
-
-  const markov = detectMatrixTypes([[0.7, 0.3], [0.2, 0.8]]);
-  assert.ok(markov.detected.some((d) => d.name === 'Row-Stochastic (Markov)'));
-}
-
-// 9. Eigenvalues & Eigenvectors
-{
-  // Real distinct 2x2: [[4, 1], [2, 3]] -> lambda = 5, 2
-  const eReal = calculateEigen([[4, 1], [2, 3]]);
-  assert.equal(eReal.ok, true);
-  approx(eReal.pairs[0].value.re, 5);
-  approx(eReal.pairs[1].value.re, 2);
-  assert.ok(eReal.pairs[0].residual < 1e-8);
-  assert.ok(eReal.pairs[1].residual < 1e-8);
-
-  // Complex rotation 2x2: [[0, -1], [1, 0]] -> lambda = ±i
-  const eComplex = calculateEigen([[0, -1], [1, 0]]);
-  assert.equal(eComplex.ok, true);
-  assert.equal(eComplex.hasComplex, true);
-  approx(eComplex.pairs[0].value.re, 0);
-  approx(Math.abs(eComplex.pairs[0].value.im), 1);
-  assert.ok(eComplex.pairs[0].residual < 1e-8);
-
-  // Defective Jordan block 2x2: [[2, 1], [0, 2]] -> repeated lambda = 2
-  const eDef = calculateEigen([[2, 1], [0, 2]]);
-  assert.equal(eDef.ok, true);
-  assert.equal(eDef.defective, true);
-  approx(eDef.pairs[0].value.re, 2);
-  assert.ok(eDef.pairs[0].residual < 1e-8);
-
-  // Symmetric 3x3
-  const eSym3 = calculateEigen([[2, -1, 0], [-1, 2, -1], [0, -1, 2]]);
-  assert.equal(eSym3.ok, true);
-  assert.equal(eSym3.pairs.length, 3);
-  eSym3.pairs.forEach((p) => assert.ok(p.residual < 1e-8));
-
-  // 3x3 mixed real + complex conjugate eigenvalues
-  const eMixed3 = calculateEigen([[0, -1, 0], [1, 0, 0], [0, 0, 3]]);
-  assert.equal(eMixed3.ok, true);
-  assert.equal(eMixed3.pairs.length, 3);
-  assert.equal(eMixed3.hasComplex, true);
-  approx(eMixed3.pairs[0].value.re, 3);
-  eMixed3.pairs.forEach((p) => {
-    if (p.vector) assert.ok(p.residual < 1e-8);
-  });
-
-  // 3x3 defective Jordan block
-  const eJordan3 = calculateEigen([[2, 1, 0], [0, 2, 1], [0, 0, 2]]);
-  assert.equal(eJordan3.ok, true);
-  assert.equal(eJordan3.pairs.length, 3);
-  approx(eJordan3.pairs[0].value.re, 2);
-
-  // Non-square error checks
-  assert.equal(calculateInverse([[1, 2, 3], [4, 5, 6]]).ok, false);
-  assert.equal(calculateEigen([[1, 2, 3], [4, 5, 6]]).ok, false);
-
-  // Zero matrix detection
-  const zDet = detectMatrixTypes([[0, 0], [0, 0]]);
-  assert.ok(zDet.detected.some((d) => d.name === 'Zero (Null) Matrix'));
-  assert.ok(zDet.detected.some((d) => d.name === 'Singular (Non-Invertible)'));
-}
-
-console.log('All MatrixLab engine tests passed!');
+console.log('All MatrixLab engine, linear solver, and learning curriculum tests passed!');

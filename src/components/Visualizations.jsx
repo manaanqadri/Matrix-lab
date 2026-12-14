@@ -1,10 +1,10 @@
 import React from 'react';
-import { formatNumber, formatComplex } from '../engine/matrixMath';
+import { formatNumber } from '../engine/matrixMath';
 
 /**
  * 2D Linear Transformation Visualizer for 2×2 Matrices
  */
-export function Transform2DVisualizer({ matrix, eigenPairs = null, title = '2D Geometric Transformation' }) {
+export function Transform2DVisualizer({ matrix, title = '2D Geometric Transformation' }) {
   if (!matrix || matrix.length !== 2 || matrix[0].length !== 2) return null;
 
   const iHat = { x: matrix[0][0], y: matrix[1][0] };
@@ -38,10 +38,6 @@ export function Transform2DVisualizer({ matrix, eigenPairs = null, title = '2D G
   const [u10x, u10y] = toSvg(1, 0);
   const [u11x, u11y] = toSvg(1, 1);
   const [u01x, u01y] = toSvg(0, 1);
-
-  const realEigens = (eigenPairs || []).filter(
-    (p) => p.isReal && p.vector && p.vector.length === 2
-  );
 
   // Grid lines
   const step = range <= 5 ? 1 : range <= 12 ? 2 : Math.ceil(range / 5);
@@ -103,39 +99,6 @@ export function Transform2DVisualizer({ matrix, eigenPairs = null, title = '2D G
           strokeWidth="1.8"
         />
 
-        {/* Real Eigenvector Rays & Arrows */}
-        {realEigens.map((pair, idx) => {
-          const vx = pair.vector[0].re;
-          const vy = pair.vector[1].re;
-          const rayLen = range * 0.95;
-          const [r1x, r1y] = toSvg(-vx * rayLen, -vy * rayLen);
-          const [r2x, r2y] = toSvg(vx * rayLen, vy * rayLen);
-          const vecScale = Math.min(range * 0.7, Math.max(0.6, Math.abs(pair.value.re) || 1));
-          const [ex, ey] = toSvg(vx * vecScale, vy * vecScale);
-          return (
-            <g key={idx}>
-              <line
-                x1={r1x}
-                y1={r1y}
-                x2={r2x}
-                y2={r2y}
-                stroke="rgba(52, 211, 153, 0.35)"
-                strokeDasharray="3 3"
-                strokeWidth="1.2"
-              />
-              <line
-                x1={ox}
-                y1={oy}
-                x2={ex}
-                y2={ey}
-                stroke="#34d399"
-                strokeWidth="2.2"
-                markerEnd="url(#arrow-eig)"
-              />
-            </g>
-          );
-        })}
-
         {/* Basis vectors A*i and A*j */}
         {(Math.abs(iHat.x) > 1e-6 || Math.abs(iHat.y) > 1e-6) && (
           <line x1={ox} y1={oy} x2={ix} y2={iy} stroke="#22d3ee" strokeWidth="2.5" markerEnd="url(#arrow-i)" />
@@ -155,107 +118,6 @@ export function Transform2DVisualizer({ matrix, eigenPairs = null, title = '2D G
         <span className="legend-item">
           <span className="legend-swatch" style={{ background: '#c084fc' }} />
           T(ĵ) = ({formatNumber(jHat.x, 2)}, {formatNumber(jHat.y, 2)})
-        </span>
-        {realEigens.length > 0 && (
-          <span className="legend-item">
-            <span className="legend-swatch" style={{ background: '#34d399' }} />
-            Real Eigenvector Lines
-          </span>
-        )}
-      </div>
-    </div>
-  );
-}
-
-/**
- * Argand / Complex Plane Eigenvalue Spectrum Plot
- */
-export function EigenSpectrumPlot({ pairs, spectralRadius }) {
-  if (!pairs || pairs.length === 0) return null;
-
-  const maxMag = Math.max(1.2, spectralRadius * 1.25);
-  const size = 280;
-  const half = size / 2;
-  const scale = (half - 28) / maxMag;
-  const toSvg = (re, im) => [half + re * scale, half - im * scale];
-  const [ox, oy] = toSvg(0, 0);
-  const unitR = 1 * scale;
-  const specR = spectralRadius * scale;
-
-  return (
-    <div className="viz-box">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-        <span style={{ fontSize: '0.84rem', fontWeight: 700 }}>Eigenvalue Complex Plane</span>
-        <span className="tone-badge tone-purple">ρ(A) = {formatNumber(spectralRadius, 3)}</span>
-      </div>
-
-      <svg viewBox={`0 0 ${size} ${size}`} className="viz-svg" role="img" aria-label="Eigenvalue Complex Plane">
-        {/* Axes */}
-        <line x1={18} y1={oy} x2={size - 18} y2={oy} stroke="rgba(165,176,214,0.35)" strokeWidth="1.2" />
-        <line x1={ox} y1={18} x2={ox} y2={size - 18} stroke="rgba(165,176,214,0.35)" strokeWidth="1.2" />
-
-        {/* Unit Circle |λ| = 1 */}
-        {unitR < half - 10 && (
-          <circle
-            cx={ox}
-            cy={oy}
-            r={unitR}
-            fill="none"
-            stroke="rgba(34, 211, 238, 0.35)"
-            strokeDasharray="4 4"
-            strokeWidth="1.3"
-          />
-        )}
-
-        {/* Spectral Radius Circle */}
-        {specR > 2 && (
-          <circle
-            cx={ox}
-            cy={oy}
-            r={specR}
-            fill="rgba(139, 92, 246, 0.06)"
-            stroke="rgba(168, 85, 247, 0.45)"
-            strokeWidth="1.2"
-          />
-        )}
-
-        <text x={size - 32} y={oy - 6} fill="#94a3b8" fontSize="10" fontFamily="monospace">
-          Re
-        </text>
-        <text x={ox + 6} y={26} fill="#94a3b8" fontSize="10" fontFamily="monospace">
-          Im
-        </text>
-
-        {/* Eigenvalue Markers */}
-        {pairs.map((p, idx) => {
-          const [px, py] = toSvg(p.value.re, p.value.im);
-          const color = p.isReal ? '#34d399' : '#22d3ee';
-          return (
-            <g key={idx}>
-              <line x1={ox} y1={oy} x2={px} y2={py} stroke={color} strokeOpacity="0.45" strokeWidth="1.5" />
-              <circle cx={px} cy={py} r="5.5" fill={color} stroke="#070b1a" strokeWidth="1.5" />
-              <text
-                x={px + 8}
-                y={py - 6 + (idx % 2 === 0 ? 0 : 14)}
-                fill="#f3f5ff"
-                fontSize="10"
-                fontFamily="monospace"
-              >
-                λ{p.index}: {formatComplex(p.value, 2)}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-
-      <div className="viz-legend">
-        <span className="legend-item">
-          <span className="legend-swatch" style={{ background: '#22d3ee' }} />
-          Dashed ring: Unit circle |λ|=1
-        </span>
-        <span className="legend-item">
-          <span className="legend-swatch" style={{ background: '#a855f7' }} />
-          Spectral radius ρ(A)
         </span>
       </div>
     </div>

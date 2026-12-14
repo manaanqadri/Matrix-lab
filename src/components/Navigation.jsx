@@ -2,14 +2,12 @@ import React from 'react';
 import {
   LayoutDashboard,
   Grid3X3,
-  PlusSquare,
+  Plus,
+  Minus,
   X as TimesIcon,
-  Percent,
   ArrowLeftRight,
-  Sigma,
-  FlipHorizontal,
-  ScanSearch,
-  Orbit,
+  Calculator,
+  GraduationCap,
   Menu,
   X,
   Bookmark,
@@ -21,17 +19,15 @@ import { MODULE_DEFS } from '../engine/samples';
 export const MODULE_ICONS = {
   dashboard: LayoutDashboard,
   creator: Grid3X3,
-  'add-sub': PlusSquare,
+  add: Plus,
+  subtract: Minus,
   multiply: TimesIcon,
-  scalar: Percent,
   transpose: ArrowLeftRight,
-  determinant: Sigma,
-  inverse: FlipHorizontal,
-  detector: ScanSearch,
-  eigen: Orbit,
+  'linear-solver': Calculator,
+  learning: GraduationCap,
 };
 
-const CATEGORIES = ['Workspace', 'Operations', 'Transforms', 'Analysis', 'Spectral'];
+const CATEGORIES = ['Workspace', 'Operations', 'Solvers & Learning'];
 
 export function Sidebar({ activeModule, onSelectModule, isOpen, onClose, savedCount }) {
   return (
@@ -52,7 +48,7 @@ export function Sidebar({ activeModule, onSelectModule, isOpen, onClose, savedCo
             </div>
             <div>
               <div className="brand-title">MatrixLab</div>
-              <div className="brand-subtitle">Interactive Linear Algebra</div>
+              <div className="brand-subtitle">Matrix Operations Studio</div>
             </div>
           </div>
           <button type="button" className="sidebar-close-btn" onClick={onClose} aria-label="Close navigation">
@@ -137,9 +133,9 @@ export function Topbar({ activeModule, onOpenSidebar, onOpenLibrary, savedCount 
 export function MobileBottomNav({ activeModule, onSelectModule, onOpenAllModules }) {
   const tabs = [
     { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
-    { id: 'creator', label: 'Creator', icon: Grid3X3 },
-    { id: 'multiply', label: 'Multiply', icon: TimesIcon },
-    { id: 'eigen', label: 'Eigen', icon: Orbit },
+    { id: 'add', label: 'Add', icon: Plus },
+    { id: 'linear-solver', label: 'Solver', icon: Calculator },
+    { id: 'learning', label: 'Learn', icon: GraduationCap },
   ];
 
   const isCustomActive = !tabs.some((t) => t.id === activeModule);
@@ -167,7 +163,7 @@ export function MobileBottomNav({ activeModule, onSelectModule, onOpenAllModules
         onClick={onOpenAllModules}
       >
         <Menu size={19} />
-        <span>All (9)</span>
+        <span>All ({MODULE_DEFS.length})</span>
       </button>
     </nav>
   );
@@ -193,7 +189,7 @@ export function SavedLibraryDrawer({
           <div>
             <h2 style={{ margin: 0, fontSize: '1.1rem' }}>Saved Matrices Library</h2>
             <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-              Send any saved matrix directly to a calculator or creator.
+              Send any saved matrix directly to Matrix Creator or an operation.
             </p>
           </div>
           <button type="button" className="btn btn-sm" onClick={onClose} aria-label="Close drawer">
@@ -258,31 +254,51 @@ export function SavedLibraryDrawer({
                     type="button"
                     className="chip"
                     onClick={() => {
-                      onLoadIntoModule(item.grid, 'determinant');
+                      onLoadIntoModule(item.grid, 'add');
                       onClose();
                     }}
                   >
-                    <ArrowUpRight size={12} /> Det
+                    <ArrowUpRight size={12} /> Add
                   </button>
                   <button
                     type="button"
                     className="chip"
                     onClick={() => {
-                      onLoadIntoModule(item.grid, 'inverse');
+                      onLoadIntoModule(item.grid, 'subtract');
                       onClose();
                     }}
                   >
-                    <ArrowUpRight size={12} /> Inv
+                    <ArrowUpRight size={12} /> Subtract
                   </button>
                   <button
                     type="button"
                     className="chip"
                     onClick={() => {
-                      onLoadIntoModule(item.grid, 'eigen');
+                      onLoadIntoModule(item.grid, 'multiply');
                       onClose();
                     }}
                   >
-                    <ArrowUpRight size={12} /> Eigen
+                    <ArrowUpRight size={12} /> Multiply
+                  </button>
+                  <button
+                    type="button"
+                    className="chip"
+                    onClick={() => {
+                      onLoadIntoModule(item.grid, 'transpose');
+                      onClose();
+                    }}
+                  >
+                    <ArrowUpRight size={12} /> Transpose
+                  </button>
+                  <button
+                    type="button"
+                    className="chip"
+                    onClick={() => {
+                      onLoadIntoModule(item.grid, 'linear-solver');
+                      onClose();
+                    }}
+                  >
+                    <ArrowUpRight size={12} /> Solver
                   </button>
                 </div>
               </div>

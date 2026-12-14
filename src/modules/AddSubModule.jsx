@@ -13,6 +13,7 @@ const DEFAULT_A = BINARY_SAMPLES.addSub[0].A;
 const DEFAULT_B = BINARY_SAMPLES.addSub[0].B;
 
 export default function AddSubModule({
+  mode = 'add',
   gridA,
   onChangeA,
   gridB,
@@ -20,7 +21,7 @@ export default function AddSubModule({
   savedMatrices,
   onSaveMatrix,
 }) {
-  const [mode, setMode] = useState('add');
+  const isSubtract = mode === 'subtract';
   const [selectedCell, setSelectedCell] = useState({ row: 0, col: 0 });
 
   const valA = useMemo(() => validateMatrixGrid(gridA, 'Matrix A'), [gridA]);
@@ -59,38 +60,23 @@ export default function AddSubModule({
     setSelectedCell({ row: 0, col: 0 });
   };
 
+  const safeRow = Math.min(selectedCell.row, rowsA - 1);
+  const safeCol = Math.min(selectedCell.col, colsA - 1);
   const activeStep =
     computation?.ok &&
-    computation.cellSteps[selectedCell.row]?.[selectedCell.col];
+    computation.cellSteps[safeRow]?.[safeCol];
 
   return (
     <div>
       <div className="compat-banner">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <div className="segmented" role="tablist" aria-label="Operation mode">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'add'}
-              className={mode === 'add' ? 'active' : ''}
-              onClick={() => setMode('add')}
-            >
-              Addition (A + B)
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'subtract'}
-              className={mode === 'subtract' ? 'active' : ''}
-              onClick={() => setMode('subtract')}
-            >
-              Subtraction (A − B)
-            </button>
-          </div>
+          <span className="tone-badge tone-purple">
+            {isSubtract ? 'Matrix Subtraction (A − B)' : 'Matrix Addition (A + B)'}
+          </span>
 
           <div className="dim-chain">
             <span>A ({rowsA}×{colsA})</span>
-            <span>{mode === 'add' ? '+' : '−'}</span>
+            <span>{isSubtract ? '−' : '+'}</span>
             <span>B ({rowsB}×{colsB})</span>
             <span className={`tone-badge ${dimsMatch ? 'tone-emerald' : 'tone-rose'}`}>
               {dimsMatch ? `Valid → ${rowsA}×${colsA}` : 'Dimension Mismatch'}
@@ -158,19 +144,19 @@ export default function AddSubModule({
           {computation?.ok && (
             <>
               <MatrixDisplay
-                title={mode === 'add' ? 'Sum Matrix (A + B)' : 'Difference Matrix (A − B)'}
+                title={isSubtract ? 'Difference Matrix (A − B)' : 'Sum Matrix (A + B)'}
                 subtitle="Tap or click any result cell to inspect its exact element-wise calculation."
                 matrix={computation.result}
-                selectedCell={selectedCell}
+                selectedCell={{ row: safeRow, col: safeCol }}
                 onCellClick={(row, col) => setSelectedCell({ row, col })}
                 onSaveToLibrary={(g) =>
-                  onSaveMatrix(mode === 'add' ? 'Sum A+B' : 'Diff A-B', g)
+                  onSaveMatrix(isSubtract ? 'Diff A−B' : 'Sum A+B', g)
                 }
               />
 
               <div className="panel">
                 <div className="panel-header" style={{ marginBottom: 10 }}>
-                  <h3 className="panel-title">Mathematical Explanation</h3>
+                  <h3 className="panel-title">Step-by-Step Explanation</h3>
                 </div>
                 <div className="alert alert-info" style={{ marginBottom: 12 }}>
                   <Info size={17} style={{ flexShrink: 0, marginTop: 2 }} />

@@ -1,11 +1,11 @@
 export const MODULE_DEFS = [
   {
     id: 'dashboard',
-    shortLabel: 'Overview',
+    shortLabel: 'Home',
     label: 'Dashboard Overview',
     category: 'Workspace',
     badge: 'Home',
-    description: 'Command center, saved matrices library, and quick module launch.',
+    description: 'Simple starting guide, core matrix operations, and your saved matrices.',
   },
   {
     id: 'creator',
@@ -13,15 +13,33 @@ export const MODULE_DEFS = [
     label: 'Matrix Creator',
     category: 'Workspace',
     badge: 'Build',
-    description: 'Build custom matrices, apply presets, save to workspace, and send to any solver.',
+    description: 'Create custom matrices up to 8×8, apply presets, save them, and send them to any operation.',
   },
   {
-    id: 'add-sub',
-    shortLabel: 'Add / Sub',
-    label: 'Addition & Subtraction',
+    id: 'add',
+    shortLabel: 'Addition',
+    label: 'Matrix Addition',
     category: 'Operations',
-    badge: 'A ± B',
-    description: 'Element-wise matrix addition and subtraction with cell-by-cell breakdown.',
+    badge: 'A + B',
+    description: 'Add two matrices of the exact same size by adding matching numbers in each position.',
+    instructions: [
+      'Make sure Matrix A and Matrix B have the same rows and columns.',
+      'Type numbers into both grids (or pick a sample matrix).',
+      'Click any result cell to see how A[i,j] + B[i,j] was calculated.',
+    ],
+  },
+  {
+    id: 'subtract',
+    shortLabel: 'Subtraction',
+    label: 'Matrix Subtraction',
+    category: 'Operations',
+    badge: 'A − B',
+    description: 'Subtract Matrix B from Matrix A entry by entry when both matrices share the same size.',
+    instructions: [
+      'Set Matrix A and Matrix B to identical dimensions (e.g. 2×2 or 3×3).',
+      'Enter values in both matrices or use "Match B" to sync sizes.',
+      'Click any result cell to inspect A[i,j] − B[i,j] step by step.',
+    ],
   },
   {
     id: 'multiply',
@@ -29,62 +47,58 @@ export const MODULE_DEFS = [
     label: 'Matrix Multiplication',
     category: 'Operations',
     badge: 'A × B',
-    description: 'Interactive dot-product inspection and 2D transformation previews.',
-  },
-  {
-    id: 'scalar',
-    shortLabel: 'Scalar',
-    label: 'Scalar Multiplication',
-    category: 'Operations',
-    badge: 'k · A',
-    description: 'Scale any matrix by a real constant with determinant and trace scaling laws.',
+    description: 'Multiply Matrix A by Matrix B using row-by-column dot products.',
+    instructions: [
+      'Ensure columns of Matrix A equal rows of Matrix B.',
+      'Fill in both matrices or load a preset example.',
+      'Click any cell in A × B to highlight the matching row of A and column of B.',
+    ],
   },
   {
     id: 'transpose',
     shortLabel: 'Transpose',
     label: 'Matrix Transpose',
-    category: 'Transforms',
+    category: 'Operations',
     badge: 'Aᵀ',
-    description: 'Reflect across the main diagonal with symmetry and row-column mapping.',
+    description: 'Flip a matrix across its diagonal so every row becomes a column and vice versa.',
+    instructions: [
+      'Choose any dimensions (square or rectangular) for Matrix A.',
+      'Enter your numbers—the transposed matrix Aᵀ updates instantly.',
+      'Click any cell in Aᵀ to highlight its original spot in Matrix A.',
+    ],
   },
   {
-    id: 'determinant',
-    shortLabel: 'Det',
-    label: 'Determinant Calculator',
-    category: 'Analysis',
-    badge: 'det(A)',
-    description: 'Step-by-step cofactor expansion, elimination pivots, and area scaling.',
+    id: 'linear-solver',
+    shortLabel: 'Solver',
+    label: 'Linear Equation Solver',
+    category: 'Solvers & Learning',
+    badge: 'Ax = b',
+    description: 'Solve 2-variable, 3-variable, and larger linear systems step by step using Gaussian and Gauss-Jordan elimination.',
+    instructions: [
+      'Choose system size (2, 3, 4+ variables) or type equations directly.',
+      'Pick Gauss-Jordan (RREF) or Gaussian (REF) elimination.',
+      'Click Calculate to view augmented matrices, row steps, and solution type.',
+    ],
   },
   {
-    id: 'inverse',
-    shortLabel: 'Inverse',
-    label: 'Matrix Inverse',
-    category: 'Analysis',
-    badge: 'A⁻¹',
-    description: 'Gauss-Jordan inversion, singularity checks, and A·A⁻¹ = I verification.',
-  },
-  {
-    id: 'detector',
-    shortLabel: 'Detector',
-    label: 'Matrix Type Detector',
-    category: 'Analysis',
-    badge: 'Class',
-    description: 'Classify symmetry, orthogonality, definiteness, rank, dominance, and powers.',
-  },
-  {
-    id: 'eigen',
-    shortLabel: 'Eigen',
-    label: 'Eigenvalues & Eigenvectors',
-    category: 'Spectral',
-    badge: 'λ, v',
-    description: 'Spectral decomposition, complex plane plot, and invariant direction vectors.',
+    id: 'learning',
+    shortLabel: 'Learn',
+    label: 'Learning Mode',
+    category: 'Solvers & Learning',
+    badge: '12 Lessons',
+    description: 'Beginner-friendly interactive lessons covering matrix basics, operations, determinants, inverses, eigenvalues, and linear systems.',
+    instructions: [
+      'Start at Lesson 1 or pick any of the 12 topics from the curriculum list.',
+      'Read the definition, formula, solved example, and simple explanation.',
+      'Use Previous Lesson and Next Lesson to study at your own pace.',
+    ],
   },
 ];
 
 export const INITIAL_SAVED_MATRICES = [
   {
     id: 'saved-rot',
-    name: 'Shear & Scale 2×2',
+    name: 'Symmetric 2×2',
     grid: [
       ['2', '1'],
       ['1', '2'],
@@ -92,7 +106,7 @@ export const INITIAL_SAVED_MATRICES = [
   },
   {
     id: 'saved-3x3',
-    name: 'Invertible 3×3',
+    name: 'Grid 3×3',
     grid: [
       ['2', '-1', '0'],
       ['-1', '2', '-1'],
@@ -123,7 +137,7 @@ export const CREATOR_PRESETS = [
   },
   {
     id: 'symmetric',
-    label: 'Symmetric SPD',
+    label: 'Symmetric Grid',
     build: (r, c) => {
       const n = Math.min(r, c);
       return Array.from({ length: r }, (_, i) =>
@@ -150,17 +164,6 @@ export const CREATOR_PRESETS = [
       Array.from({ length: r }, () =>
         Array.from({ length: c }, () => String(Math.floor(Math.random() * 13) - 6))
       ),
-  },
-  {
-    id: 'markov',
-    label: 'Markov Stochastic',
-    build: (r, c) =>
-      Array.from({ length: r }, (_, i) => {
-        if (c === 1) return ['1'];
-        return Array.from({ length: c }, (_, j) =>
-          j === i % c ? '0.5' : (0.5 / (c - 1)).toFixed(2).replace(/0+$/, '').replace(/\.$/, '')
-        );
-      }),
   },
 ];
 
@@ -227,7 +230,7 @@ export const BINARY_SAMPLES = {
       ],
     },
     {
-      label: '3×3 Inverse Check',
+      label: '3×3 Identity Check',
       A: [
         ['1', '2', '3'],
         ['0', '1', '4'],
@@ -243,33 +246,6 @@ export const BINARY_SAMPLES = {
 };
 
 export const SINGLE_MATRIX_SAMPLES = {
-  scalar: [
-    {
-      label: '2×2 Scale',
-      scalar: '2.5',
-      grid: [
-        ['2', '-4'],
-        ['6', '1'],
-      ],
-    },
-    {
-      label: '3×3 Negate',
-      scalar: '-1',
-      grid: [
-        ['3', '0', '-2'],
-        ['1', '5', '4'],
-        ['-6', '2', '1'],
-      ],
-    },
-    {
-      label: 'Fraction (1/2)',
-      scalar: '1/2',
-      grid: [
-        ['4', '8'],
-        ['-2', '6'],
-      ],
-    },
-  ],
   transpose: [
     {
       label: '3×2 Rectangular',
@@ -296,134 +272,52 @@ export const SINGLE_MATRIX_SAMPLES = {
       ],
     },
   ],
-  determinant: [
-    {
-      label: '2×2 Invertible',
-      grid: [
-        ['4', '2'],
-        ['1', '3'],
-      ],
-    },
-    {
-      label: '3×3 Cofactor',
-      grid: [
-        ['2', '-1', '3'],
-        ['0', '4', '1'],
-        ['5', '2', '-2'],
-      ],
-    },
-    {
-      label: '3×3 Singular',
-      grid: [
-        ['1', '2', '3'],
-        ['4', '5', '6'],
-        ['7', '8', '9'],
-      ],
-    },
-    {
-      label: '4×4 Elimination',
-      grid: [
-        ['2', '1', '0', '1'],
-        ['1', '3', '1', '0'],
-        ['0', '1', '2', '1'],
-        ['1', '0', '1', '3'],
-      ],
-    },
-  ],
-  inverse: [
-    {
-      label: '2×2 Clean Inverse',
-      grid: [
-        ['4', '7'],
-        ['2', '6'],
-      ],
-    },
-    {
-      label: '3×3 Tridiagonal',
-      grid: [
-        ['2', '-1', '0'],
-        ['-1', '2', '-1'],
-        ['0', '-1', '2'],
-      ],
-    },
-    {
-      label: '3×3 Singular (No Inv)',
-      grid: [
-        ['2', '4', '1'],
-        ['1', '2', '0.5'],
-        ['3', '1', '2'],
-      ],
-    },
-  ],
-  detector: [
-    {
-      label: 'Orthogonal 2×2',
-      grid: [
-        ['0.6', '-0.8'],
-        ['0.8', '0.6'],
-      ],
-    },
-    {
-      label: 'Positive Definite',
-      grid: [
-        ['4', '1', '0'],
-        ['1', '3', '1'],
-        ['0', '1', '2'],
-      ],
-    },
-    {
-      label: 'Projection (A²=A)',
-      grid: [
-        ['0.5', '0.5'],
-        ['0.5', '0.5'],
-      ],
-    },
-    {
-      label: 'Nilpotent',
-      grid: [
-        ['0', '1', '2'],
-        ['0', '0', '3'],
-        ['0', '0', '0'],
-      ],
-    },
-    {
-      label: 'Markov Transition',
-      grid: [
-        ['0.7', '0.2', '0.1'],
-        ['0.1', '0.6', '0.3'],
-        ['0.2', '0.2', '0.6'],
-      ],
-    },
-  ],
-  eigen: [
-    {
-      label: '2×2 Real Distinct',
-      grid: [
-        ['4', '1'],
-        ['2', '3'],
-      ],
-    },
-    {
-      label: '2×2 Complex Rotation',
-      grid: [
-        ['0', '-1'],
-        ['1', '0'],
-      ],
-    },
-    {
-      label: '2×2 Defective Shear',
-      grid: [
-        ['2', '1'],
-        ['0', '2'],
-      ],
-    },
-    {
-      label: '3×3 Symmetric',
-      grid: [
-        ['3', '1', '0'],
-        ['1', '3', '1'],
-        ['0', '1', '3'],
-      ],
-    },
-  ],
 };
+
+export const LINEAR_SOLVER_SAMPLES = [
+  {
+    label: '2×2 Unique',
+    A: [
+      ['2', '1'],
+      ['1', '-1'],
+    ],
+    b: ['5', '1'],
+  },
+  {
+    label: '3×3 Unique',
+    A: [
+      ['2', '1', '-1'],
+      ['-3', '-1', '2'],
+      ['-2', '1', '2'],
+    ],
+    b: ['8', '-11', '-3'],
+  },
+  {
+    label: '3×3 Infinite',
+    A: [
+      ['1', '2', '-1'],
+      ['2', '4', '-2'],
+      ['1', '1', '0'],
+    ],
+    b: ['3', '6', '2'],
+  },
+  {
+    label: '3×3 No Solution',
+    A: [
+      ['1', '1', '1'],
+      ['2', '2', '2'],
+      ['1', '-1', '2'],
+    ],
+    b: ['4', '10', '3'],
+  },
+  {
+    label: '4×4 System',
+    A: [
+      ['2', '1', '-1', '1'],
+      ['1', '3', '2', '-1'],
+      ['0', '1', '3', '2'],
+      ['1', '-1', '1', '4'],
+    ],
+    b: ['5', '7', '9', '8'],
+  },
+];
