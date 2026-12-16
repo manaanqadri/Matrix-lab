@@ -1254,3 +1254,108 @@ button {
     color: var(--purple-400);
   }
 }
+
+/* Optional Light Theme Support */
+.app-shell[data-theme="light"] {
+  --bg-void: #f4f6fc;
+  --bg-navy: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #eef2ff;
+  --bg-input: #ffffff;
+  --border-subtle: rgba(99, 102, 241, 0.22);
+  --border-mid: rgba(124, 58, 237, 0.36);
+  --border-strong: rgba(124, 58, 237, 0.7);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --purple-400: #6d28d9;
+  --cyan-400: #0284c7;
+  --emerald-400: #059669;
+  --rose-400: #e11d48;
+  --shadow-card: 0 12px 28px -18px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(99, 102, 241, 0.16);
+  background: #f4f6fc;
+  color: #0f172a;
+}
+
+.app-shell[data-theme="light"] .sidebar,
+.app-shell[data-theme="light"] .topbar,
+.app-shell[data-theme="light"] .mobile-bottom-nav,
+.app-shell[data-theme="light"] .drawer-panel {
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+}
+
+.app-shell[data-theme="light"] .panel,
+.app-shell[data-theme="light"] .module-card,
+.app-shell[data-theme="light"] .compat-banner {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.app-shell[data-theme="light"] .hero-banner {
+  background: linear-gradient(135deg, #ede9fe 0%, #f0f9ff 65%, #ecfdf5 100%);
+  color: #0f172a;
+}
+
+.app-shell[data-theme="light"] .brand-title {
+  background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 60%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.app-shell[data-theme="light"] .stat-card,
+.app-shell[data-theme="light"] .step-row,
+.app-shell[data-theme="light"] .eigen-card,
+.app-shell[data-theme="light"] .type-card,
+.app-shell[data-theme="light"] .viz-box {
+  background: #f8fafc;
+}
+
+.app-shell[data-theme="light"] .matrix-cell-input,
+.app-shell[data-theme="light"] .matrix-cell-display,
+.app-shell[data-theme="light"] .chip,
+.app-shell[data-theme="light"] .btn:not(.btn-primary):not(.btn-cyan) {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.app-shell[data-theme="light"] .nav-item.active {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.14), rgba(14, 165, 233, 0.1));
+  color: #4c1d95;
+}
+
+.app-shell[data-theme="light"] .alert-info {
+  background: rgba(14, 165, 233, 0.1);
+  color: #0c4a6e;
+}
+
+.app-shell[data-theme="light"] .alert-purple {
+  background: rgba(139, 92, 246, 0.1);
+  color: #4c1d95;
+}
+
+.app-shell[data-theme="light"] .alert-success {
+  background: rgba(16, 185, 129, 0.12);
+  color: #065f46;
+}
+
+.app-shell[data-theme="light"] .alert-error {
+  background: rgba(244, 63, 94, 0.1);
+  color: #881337;
+}
+
+.app-shell[data-theme="light"] .library-pill {
+  color: #4c1d95;
+}
+
+.app-shell[data-theme="light"] .segmented {
+  background: #eef2ff;
+}
+
+.app-shell[data-theme="light"] .segmented button {
+  color: #475569;
+}
+
+.app-shell[data-theme="light"] .segmented button.active {
+  color: #ffffff;
+}

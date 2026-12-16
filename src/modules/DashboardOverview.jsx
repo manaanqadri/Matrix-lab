@@ -1,47 +1,87 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   Sparkles,
   BookOpen,
   Grid3X3,
   Calculator,
+  SearchCheck,
+  Compass,
   GraduationCap,
 } from 'lucide-react';
 import { MODULE_DEFS } from '../engine/samples';
 import { MATRIX_LESSONS } from '../engine/lessons';
+import { analyzePerformance } from '../engine/progressStore';
 import { MODULE_ICONS } from '../components/Navigation';
 
-export default function DashboardOverview({ onSelectModule, savedMatrices, onSendMatrix }) {
+const LAB_CATEGORIES = [
+  { id: 'all', label: 'All Labs & Tools' },
+  { id: 'Solvers & Labs', label: 'Visualizer, History, CSV & OCR' },
+  { id: 'Learn & Intelligence', label: 'Explorer, Missions & AI Tutor' },
+];
+
+export default function DashboardOverview({
+  onSelectModule,
+  savedMatrices,
+  onSendMatrix,
+  progress,
+}) {
+  const [labFilter, setLabFilter] = useState('all');
+
   const operationModules = MODULE_DEFS.filter((m) => m.category === 'Operations');
   const solverDef = MODULE_DEFS.find((m) => m.id === 'linear-solver');
   const learningDef = MODULE_DEFS.find((m) => m.id === 'learning');
+
+  const nextGenModules = MODULE_DEFS.filter(
+    (m) =>
+      m.id !== 'dashboard' &&
+      m.id !== 'creator' &&
+      m.category !== 'Operations' &&
+      m.id !== 'linear-solver' &&
+      m.id !== 'learning'
+  );
+
+  const filteredLabs =
+    labFilter === 'all'
+      ? nextGenModules
+      : nextGenModules.filter((m) => m.category === labFilter);
+
+  const perf = progress ? analyzePerformance(progress) : { overallAccuracy: 0 };
 
   return (
     <div>
       <section className="hero-banner">
         <div className="hero-badge">
           <Sparkles size={14} />
-          Beginner-Friendly Matrix Studio • Powered by Math.js
+          MatrixLab – Next Generation Interactive Matrix Intelligence Lab
         </div>
-        <h2 className="hero-title">MatrixLab – Matrix Operations, Solver &amp; Learning</h2>
+        <h2 className="hero-title">MatrixLab – Operations, Visual Labs &amp; Smart Tutoring</h2>
         <p className="hero-copy">
-          Build matrices up to 8×8, perform Addition, Subtraction, Multiplication, and Transpose,
-          solve systems of linear equations step by step, or study 12 undergraduate-friendly lessons
-          in Learning Mode.
+          Practice Addition, Subtraction, Multiplication, Transpose, and Inverse Matrix calculations
+          with Beginner Mode (English &amp; Hinglish), solve linear equations step by step, convert
+          CSV &amp; handwritten matrices, or start from zero in Beginners Explorer.
         </p>
 
         <div className="chip-row">
-          <button type="button" className="btn btn-primary" onClick={() => onSelectModule('add')}>
+          <button type="button" className="btn btn-primary" onClick={() => onSelectModule('beginners-explorer')}>
+            <Compass size={16} />
+            Beginners Explorer
+          </button>
+          <button type="button" className="btn btn-cyan" onClick={() => onSelectModule('add')}>
             Start Matrix Operations
             <ArrowRight size={16} />
           </button>
           <button
             type="button"
-            className="btn btn-cyan"
+            className="btn"
             onClick={() => onSelectModule('linear-solver')}
           >
             <Calculator size={16} />
-            Open Linear Solver
+            Linear Equation Solver
+          </button>
+          <button type="button" className="btn" onClick={() => onSelectModule('mistake-detector')}>
+            <SearchCheck size={16} />
+            Smart Mistake Detector
           </button>
           <button type="button" className="btn" onClick={() => onSelectModule('learning')}>
             <GraduationCap size={16} />
@@ -56,7 +96,7 @@ export default function DashboardOverview({ onSelectModule, savedMatrices, onSen
         <div className="stat-grid" style={{ marginTop: 20 }}>
           <div className="stat-card">
             <div className="stat-label">Matrix Operations</div>
-            <div className="stat-value purple">4 Tools</div>
+            <div className="stat-value purple">5 Tools</div>
           </div>
           <div className="stat-card">
             <div className="stat-label">Equation Solver</div>
@@ -67,8 +107,10 @@ export default function DashboardOverview({ onSelectModule, savedMatrices, onSen
             <div className="stat-value emerald">{MATRIX_LESSONS.length} Lessons</div>
           </div>
           <div className="stat-card">
-            <div className="stat-label">Saved Matrices</div>
-            <div className="stat-value">{savedMatrices.length} Saved</div>
+            <div className="stat-label">Your Progress</div>
+            <div className="stat-value">
+              {progress?.xp || 0} XP ({perf.overallAccuracy}%)
+            </div>
           </div>
         </div>
       </section>
@@ -89,7 +131,7 @@ export default function DashboardOverview({ onSelectModule, savedMatrices, onSen
             Matrix Operations &amp; Quick Instructions
           </h3>
           <p style={{ margin: '3px 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-            Choose one of the four operations below. Each card explains what it does and how to use it.
+            Every operation includes Beginner Mode (Simple English &amp; Hinglish) + Try Yourself practice.
           </p>
         </div>
         <span className="chip">
@@ -122,7 +164,7 @@ export default function DashboardOverview({ onSelectModule, savedMatrices, onSen
                 {mod.instructions && (
                   <div
                     style={{
-                      background: 'rgba(5, 8, 20, 0.55)',
+                      background: 'rgba(5, 8, 20, 0.48)',
                       border: '1px solid rgba(139, 92, 246, 0.18)',
                       borderRadius: 10,
                       padding: '10px 12px',
@@ -178,12 +220,7 @@ export default function DashboardOverview({ onSelectModule, savedMatrices, onSen
       </section>
 
       {/* Linear Equation Solver & Learning Mode Cards */}
-      <div
-        style={{
-          marginTop: 24,
-          marginBottom: 14,
-        }}
-      >
+      <div style={{ marginTop: 24, marginBottom: 14 }}>
         <h3 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 700 }}>
           Linear Equation Solver &amp; Learning Mode
         </h3>
@@ -218,7 +255,7 @@ export default function DashboardOverview({ onSelectModule, savedMatrices, onSen
 
               <div
                 style={{
-                  background: 'rgba(5, 8, 20, 0.55)',
+                  background: 'rgba(5, 8, 20, 0.48)',
                   border: '1px solid rgba(34, 211, 238, 0.2)',
                   borderRadius: 10,
                   padding: '10px 12px',
@@ -288,7 +325,7 @@ export default function DashboardOverview({ onSelectModule, savedMatrices, onSen
 
               <div
                 style={{
-                  background: 'rgba(5, 8, 20, 0.55)',
+                  background: 'rgba(5, 8, 20, 0.48)',
                   border: '1px solid rgba(139, 92, 246, 0.2)',
                   borderRadius: 10,
                   padding: '10px 12px',
@@ -339,6 +376,79 @@ export default function DashboardOverview({ onSelectModule, savedMatrices, onSen
             </div>
           </button>
         )}
+      </section>
+
+      {/* Categorized Intelligence, Visual Labs, Gamification & Classroom Tools */}
+      <div
+        style={{
+          marginTop: 26,
+          marginBottom: 14,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 10,
+        }}
+      >
+        <div>
+          <h3 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 700 }}>
+            Interactive Labs, Simulations &amp; Learning Tools
+          </h3>
+          <p style={{ margin: '3px 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+            Filter by category so everything stays clean and easy to explore.
+          </p>
+        </div>
+
+        <div className="chip-row">
+          {LAB_CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              className={`chip${labFilter === cat.id ? ' active' : ''}`}
+              onClick={() => setLabFilter(cat.id)}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <section className="modules-grid" aria-label="Interactive Matrix Labs">
+        {filteredLabs.map((mod) => {
+          const Icon = MODULE_ICONS[mod.id] || Grid3X3;
+          return (
+            <button
+              key={mod.id}
+              type="button"
+              className="module-card"
+              onClick={() => onSelectModule(mod.id)}
+            >
+              <div>
+                <div className="module-card-top" style={{ marginBottom: 10 }}>
+                  <div className="module-icon-box">
+                    <Icon size={20} />
+                  </div>
+                  <span className="nav-badge">{mod.badge}</span>
+                </div>
+                <h3>{mod.label}</h3>
+                <p>{mod.description}</p>
+              </div>
+
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  fontSize: '0.78rem',
+                  fontWeight: 600,
+                  color: 'var(--cyan-400)',
+                }}
+              >
+                Launch {mod.shortLabel} <ArrowRight size={14} />
+              </div>
+            </button>
+          );
+        })}
       </section>
 
       {savedMatrices.length > 0 && (
@@ -406,6 +516,13 @@ export default function DashboardOverview({ onSelectModule, savedMatrices, onSen
                     onClick={() => onSendMatrix(item.grid, 'transpose')}
                   >
                     Transpose
+                  </button>
+                  <button
+                    type="button"
+                    className="chip"
+                    onClick={() => onSendMatrix(item.grid, 'inverse')}
+                  >
+                    Inverse
                   </button>
                   <button
                     type="button"

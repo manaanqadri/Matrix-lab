@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeftRight, AlertCircle, Info } from 'lucide-react';
+import { ArrowLeftRight, AlertCircle, Info, History } from 'lucide-react';
 import MatrixEditor from '../components/MatrixEditor';
 import MatrixDisplay from '../components/MatrixDisplay';
+import BeginnerCoach from '../components/BeginnerCoach';
 import { Transform2DVisualizer } from '../components/Visualizations';
-import { validateMatrixGrid, multiplyMatrices, formatNumber } from '../engine/matrixMath';
+import { validateMatrixGrid, multiplyMatrices, formatNumber, matrixToGrid } from '../engine/matrixMath';
 import { BINARY_SAMPLES } from '../engine/samples';
 
 const DEFAULT_A = BINARY_SAMPLES.multiply[0].A;
@@ -16,6 +17,8 @@ export default function MultiplyModule({
   onChangeB,
   savedMatrices,
   onSaveMatrix,
+  onRecordAttempt,
+  onRecordHistory,
 }) {
   const [selectedCell, setSelectedCell] = useState({ row: 0, col: 0 });
 
@@ -77,6 +80,26 @@ export default function MultiplyModule({
           <button type="button" className="btn btn-sm" onClick={handleSwap}>
             <ArrowLeftRight size={14} /> Swap A ↔ B
           </button>
+          {computation?.ok && onRecordHistory && (
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() =>
+                onRecordHistory({
+                  operation: 'multiply',
+                  title: 'Matrix Multiplication (A × B)',
+                  gridA: gridA.map((r) => [...r]),
+                  gridB: gridB.map((r) => [...r]),
+                  resultGrid: matrixToGrid(computation.result),
+                  steps: computation.dotProducts
+                    .flat()
+                    .map((d) => `C[${d.row + 1},${d.col + 1}] = ${d.formula} = ${formatNumber(d.value)}`),
+                })
+              }
+            >
+              <History size={14} /> Save to Time Machine
+            </button>
+          )}
           {BINARY_SAMPLES.multiply.map((s) => (
             <button key={s.label} type="button" className="chip" onClick={() => handleLoadSample(s)}>
               {s.label}
@@ -182,6 +205,16 @@ export default function MultiplyModule({
           )}
         </div>
       </div>
+
+      <BeginnerCoach
+        operation="multiply"
+        activeStepSummary={
+          activeDot
+            ? `C[${activeDot.row + 1},${activeDot.col + 1}] = Row ${activeDot.row + 1}(A) · Col ${activeDot.col + 1}(B) = ${activeDot.formula} = ${formatNumber(activeDot.value)}`
+            : null
+        }
+        onRecordAttempt={onRecordAttempt}
+      />
     </div>
   );
 }

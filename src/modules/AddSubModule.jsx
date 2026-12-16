@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeftRight, AlertCircle, Info, CopyCheck } from 'lucide-react';
+import { ArrowLeftRight, AlertCircle, Info, CopyCheck, History } from 'lucide-react';
 import MatrixEditor from '../components/MatrixEditor';
 import MatrixDisplay from '../components/MatrixDisplay';
+import BeginnerCoach from '../components/BeginnerCoach';
 import {
   validateMatrixGrid,
   addOrSubtractMatrices,
   resizeGrid,
+  matrixToGrid,
 } from '../engine/matrixMath';
 import { BINARY_SAMPLES } from '../engine/samples';
 
@@ -20,6 +22,8 @@ export default function AddSubModule({
   onChangeB,
   savedMatrices,
   onSaveMatrix,
+  onRecordAttempt,
+  onRecordHistory,
 }) {
   const isSubtract = mode === 'subtract';
   const [selectedCell, setSelectedCell] = useState({ row: 0, col: 0 });
@@ -93,6 +97,24 @@ export default function AddSubModule({
           <button type="button" className="btn btn-sm" onClick={handleSwap}>
             <ArrowLeftRight size={14} /> Swap A ↔ B
           </button>
+          {computation?.ok && onRecordHistory && (
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() =>
+                onRecordHistory({
+                  operation: isSubtract ? 'subtract' : 'add',
+                  title: isSubtract ? 'Matrix Subtraction (A − B)' : 'Matrix Addition (A + B)',
+                  gridA: gridA.map((r) => [...r]),
+                  gridB: gridB.map((r) => [...r]),
+                  resultGrid: matrixToGrid(computation.result),
+                  steps: computation.cellSteps.flat().map((s) => `C[${s.row + 1},${s.col + 1}] = ${s.expression}`),
+                })
+              }
+            >
+              <History size={14} /> Save to Time Machine
+            </button>
+          )}
           {BINARY_SAMPLES.addSub.map((s) => (
             <button key={s.label} type="button" className="chip" onClick={() => handleLoadSample(s)}>
               {s.label}
@@ -180,6 +202,16 @@ export default function AddSubModule({
           )}
         </div>
       </div>
+
+      <BeginnerCoach
+        operation={isSubtract ? 'subtract' : 'add'}
+        activeStepSummary={
+          activeStep
+            ? `C[${activeStep.row + 1},${activeStep.col + 1}] = ${activeStep.expression}`
+            : null
+        }
+        onRecordAttempt={onRecordAttempt}
+      />
     </div>
   );
 }

@@ -9,12 +9,14 @@ import {
   AlertTriangle,
   FolderOpen,
 } from 'lucide-react';
+import BeginnerCoach from '../components/BeginnerCoach';
 import {
   validateMatrixGrid,
   resizeGrid,
   createGrid,
   formatNumber,
   parseNumericInput,
+  matrixToGrid,
 } from '../engine/matrixMath';
 import {
   solveLinearSystem,
@@ -165,6 +167,8 @@ export default function LinearSolverModule({
   vectorB,
   onChangeB,
   savedMatrices = [],
+  onRecordAttempt,
+  onRecordHistory,
 }) {
   const [method, setMethod] = useState('gauss-jordan');
   const [inputMode, setInputMode] = useState('matrix'); // 'matrix' | 'equations'
@@ -236,6 +240,7 @@ export default function LinearSolverModule({
     }
     setSolution(res);
     setIsDirty(false);
+    return res;
   };
 
   const handleMethodChange = (nextMethod) => {
@@ -310,13 +315,33 @@ export default function LinearSolverModule({
       setEqParseError(null);
       onChangeA(parsed.gridA);
       onChangeB(parsed.gridB);
-      runSolve(parsed.gridA, parsed.gridB, method);
+      const res = runSolve(parsed.gridA, parsed.gridB, method);
+      if (res?.ok && onRecordHistory) {
+        onRecordHistory({
+          operation: 'linear-solver',
+          title: `Linear Solver (${res.statusLabel})`,
+          gridA: parsed.gridA.map((r) => [...r]),
+          vectorB: [...parsed.gridB],
+          resultGrid: matrixToGrid(res.finalAugmented),
+          steps: res.steps.map((s) => `${s.operation}: ${s.explanation}`),
+        });
+      }
       return;
     }
 
     setEqParseError(null);
     setEquationText(gridsToEquationText(gridA, vectorB));
-    runSolve(gridA, vectorB, method);
+    const res = runSolve(gridA, vectorB, method);
+    if (res?.ok && onRecordHistory) {
+      onRecordHistory({
+        operation: 'linear-solver',
+        title: `Linear Solver (${res.statusLabel})`,
+        gridA: gridA.map((r) => [...r]),
+        vectorB: [...vectorB],
+        resultGrid: matrixToGrid(res.finalAugmented),
+        steps: res.steps.map((s) => `${s.operation}: ${s.explanation}`),
+      });
+    }
   };
 
   const handleClear = () => {
@@ -972,6 +997,16 @@ export default function LinearSolverModule({
           )}
         </div>
       </div>
+
+      <BeginnerCoach
+        operation="linear-solver"
+        activeStepSummary={
+          solution
+            ? `${solution.statusLabel} — rank(A) = ${solution.rankA}, rank([A|b]) = ${solution.rankAug}`
+            : null
+        }
+        onRecordAttempt={onRecordAttempt}
+      />
     </div>
   );
 }

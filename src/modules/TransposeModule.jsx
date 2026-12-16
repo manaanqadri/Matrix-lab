@@ -1,13 +1,21 @@
 import React, { useMemo, useState } from 'react';
-import { AlertCircle, Info } from 'lucide-react';
+import { AlertCircle, Info, History } from 'lucide-react';
 import MatrixEditor from '../components/MatrixEditor';
 import MatrixDisplay from '../components/MatrixDisplay';
-import { validateMatrixGrid, transposeMatrix } from '../engine/matrixMath';
+import BeginnerCoach from '../components/BeginnerCoach';
+import { validateMatrixGrid, transposeMatrix, matrixToGrid, formatNumber } from '../engine/matrixMath';
 import { SINGLE_MATRIX_SAMPLES } from '../engine/samples';
 
 const DEFAULT_SAMPLE = SINGLE_MATRIX_SAMPLES.transpose[0];
 
-export default function TransposeModule({ grid, onChangeGrid, savedMatrices, onSaveMatrix }) {
+export default function TransposeModule({
+  grid,
+  onChangeGrid,
+  savedMatrices,
+  onSaveMatrix,
+  onRecordAttempt,
+  onRecordHistory,
+}) {
   const [selectedCell, setSelectedCell] = useState(null);
 
   const validation = useMemo(() => validateMatrixGrid(grid, 'Matrix A'), [grid]);
@@ -27,7 +35,33 @@ export default function TransposeModule({ grid, onChangeGrid, savedMatrices, onS
   };
 
   return (
-    <div className="module-grid">
+    <div>
+      {computation?.ok && onRecordHistory && (
+        <div className="compat-banner">
+          <span className="tone-badge tone-purple">
+            Matrix Transpose: {computation.inputDimensions} → {computation.outputDimensions}
+          </span>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() =>
+              onRecordHistory({
+                operation: 'transpose',
+                title: 'Matrix Transpose (Aᵀ)',
+                gridA: grid.map((r) => [...r]),
+                resultGrid: matrixToGrid(computation.result),
+                steps: computation.result.flatMap((row, r) =>
+                  row.map((val, c) => `(Aᵀ)[${r + 1},${c + 1}] ← A[${c + 1},${r + 1}] = ${formatNumber(val)}`)
+                ),
+              })
+            }
+          >
+            <History size={14} /> Save to Time Machine
+          </button>
+        </div>
+      )}
+
+      <div className="module-grid">
       <div className="inputs-stack">
         <MatrixEditor
           title="Input Matrix A"
@@ -105,6 +139,19 @@ export default function TransposeModule({ grid, onChangeGrid, savedMatrices, onS
           </>
         )}
       </div>
+    </div>
+
+    <BeginnerCoach
+      operation="transpose"
+      activeStepSummary={
+        selectedCell && computation?.ok
+          ? `(Aᵀ)[${selectedCell.row + 1},${selectedCell.col + 1}] ← A[${selectedCell.col + 1},${selectedCell.row + 1}] = ${formatNumber(
+              computation.result[selectedCell.row]?.[selectedCell.col] ?? 0
+            )}`
+          : null
+      }
+      onRecordAttempt={onRecordAttempt}
+    />
     </div>
   );
 }

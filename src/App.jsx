@@ -6,8 +6,20 @@ import AdditionModule from './modules/AdditionModule';
 import SubtractionModule from './modules/SubtractionModule';
 import MultiplyModule from './modules/MultiplyModule';
 import TransposeModule from './modules/TransposeModule';
+import InverseMatrixModule from './modules/InverseMatrixModule';
 import LinearSolverModule from './modules/LinearSolverModule';
+import SmartMistakeDetectorModule from './modules/SmartMistakeDetectorModule';
+import BeginnersExplorerModule from './modules/BeginnersExplorerModule';
 import LearningModule from './modules/LearningModule';
+import LiveVisualizerModule from './modules/LiveVisualizerModule';
+import DataConverterModule from './modules/DataConverterModule';
+import TimeMachineModule from './modules/TimeMachineModule';
+import RealWorldSimulatorModule from './modules/RealWorldSimulatorModule';
+import MissionModeModule from './modules/MissionModeModule';
+import MathIntelligenceModule from './modules/MathIntelligenceModule';
+import OcrMatrixModule from './modules/OcrMatrixModule';
+import AiTutorModule from './modules/AiTutorModule';
+
 import { resizeGrid } from './engine/matrixMath';
 import {
   INITIAL_SAVED_MATRICES,
@@ -15,8 +27,25 @@ import {
   SINGLE_MATRIX_SAMPLES,
   LINEAR_SOLVER_SAMPLES,
 } from './engine/samples';
+import {
+  loadProgress,
+  saveProgress,
+  createInitialProgress,
+  applyExerciseAttempt,
+  applyDetectorCheck,
+  applyMissionComplete,
+} from './engine/progressStore';
+import {
+  loadHistoryState,
+  saveHistoryState,
+  createInitialHistoryState,
+  pushHistoryEntry,
+  undoHistory,
+  redoHistory,
+} from './engine/historyStore';
 
 const STORAGE_KEY = 'matrixlab_saved_matrices_v1';
+const THEME_KEY = 'matrixlab_theme_v1';
 
 const cloneGrid = (g) => g.map((r) => [...r]);
 
@@ -24,6 +53,24 @@ export default function App() {
   const [activeModule, setActiveModule] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
+
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch {
+      // Ignore storage errors
+    }
+    return 'dark';
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
 
   const [savedMatrices, setSavedMatrices] = useState(() => {
     try {
@@ -46,6 +93,16 @@ export default function App() {
     }
   }, [savedMatrices]);
 
+  const [progress, setProgress] = useState(() => loadProgress());
+  useEffect(() => {
+    saveProgress(progress);
+  }, [progress]);
+
+  const [historyState, setHistoryState] = useState(() => loadHistoryState());
+  useEffect(() => {
+    saveHistoryState(historyState);
+  }, [historyState]);
+
   // Independent module matrix states so switching modules preserves work
   const [creatorGrid, setCreatorGrid] = useState([
     ['2', '1', '0'],
@@ -60,6 +117,9 @@ export default function App() {
   const [mulB, setMulB] = useState(() => cloneGrid(BINARY_SAMPLES.multiply[0].B));
   const [transposeGrid, setTransposeGrid] = useState(() =>
     cloneGrid(SINGLE_MATRIX_SAMPLES.transpose[0].grid)
+  );
+  const [inverseGrid, setInverseGrid] = useState(() =>
+    cloneGrid(SINGLE_MATRIX_SAMPLES.inverse[0].grid)
   );
   const [solverA, setSolverA] = useState(() => cloneGrid(LINEAR_SOLVER_SAMPLES[1].A));
   const [solverB, setSolverB] = useState(() => [...LINEAR_SOLVER_SAMPLES[1].b]);
@@ -77,6 +137,18 @@ export default function App() {
     setSavedMatrices((prev) => prev.filter((item) => item.id !== id));
   };
 
+  const handleRecordAttempt = (payload) => {
+    setProgress((prev) => applyExerciseAttempt(prev, payload));
+  };
+
+  const handleCompleteMission = (missionId, rewardXp) => {
+    setProgress((prev) => applyMissionComplete(prev, missionId, rewardXp));
+  };
+
+  const handleRecordHistory = (entry) => {
+    setHistoryState((prev) => pushHistoryEntry(prev, entry));
+  };
+
   const navigateTo = (id) => {
     setActiveModule(id);
     if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
@@ -86,6 +158,11 @@ export default function App() {
 
   const handleSendToModule = (grid, targetModule) => {
     const copy = cloneGrid(grid);
+    const makeSquareCopy = (g) => {
+      if (g.length === g[0].length) return g;
+      const n = Math.min(8, Math.max(g.length, g[0].length));
+      return resizeGrid(g, n, n, '0');
+    };
 
     switch (targetModule) {
       case 'creator':
@@ -104,6 +181,9 @@ export default function App() {
         break;
       case 'transpose':
         setTransposeGrid(copy);
+        break;
+      case 'inverse':
+        setInverseGrid(makeSquareCopy(copy));
         break;
       case 'linear-solver':
         setSolverA(copy);
@@ -125,6 +205,7 @@ export default function App() {
             onSelectModule={navigateTo}
             savedMatrices={savedMatrices}
             onSendMatrix={handleSendToModule}
+            progress={progress}
           />
         );
       case 'creator':
@@ -146,6 +227,8 @@ export default function App() {
             onChangeB={setAddB}
             savedMatrices={savedMatrices}
             onSaveMatrix={handleSaveMatrix}
+            onRecordAttempt={handleRecordAttempt}
+            onRecordHistory={handleRecordHistory}
           />
         );
       case 'subtract':
@@ -157,6 +240,8 @@ export default function App() {
             onChangeB={setSubB}
             savedMatrices={savedMatrices}
             onSaveMatrix={handleSaveMatrix}
+            onRecordAttempt={handleRecordAttempt}
+            onRecordHistory={handleRecordHistory}
           />
         );
       case 'multiply':
@@ -168,6 +253,8 @@ export default function App() {
             onChangeB={setMulB}
             savedMatrices={savedMatrices}
             onSaveMatrix={handleSaveMatrix}
+            onRecordAttempt={handleRecordAttempt}
+            onRecordHistory={handleRecordHistory}
           />
         );
       case 'transpose':
@@ -177,6 +264,19 @@ export default function App() {
             onChangeGrid={setTransposeGrid}
             savedMatrices={savedMatrices}
             onSaveMatrix={handleSaveMatrix}
+            onRecordAttempt={handleRecordAttempt}
+            onRecordHistory={handleRecordHistory}
+          />
+        );
+      case 'inverse':
+        return (
+          <InverseMatrixModule
+            grid={inverseGrid}
+            onChangeGrid={setInverseGrid}
+            savedMatrices={savedMatrices}
+            onSaveMatrix={handleSaveMatrix}
+            onRecordAttempt={handleRecordAttempt}
+            onRecordHistory={handleRecordHistory}
           />
         );
       case 'linear-solver':
@@ -187,17 +287,86 @@ export default function App() {
             vectorB={solverB}
             onChangeB={setSolverB}
             savedMatrices={savedMatrices}
+            onRecordAttempt={handleRecordAttempt}
+            onRecordHistory={handleRecordHistory}
           />
         );
+      case 'mistake-detector':
+        return (
+          <SmartMistakeDetectorModule
+            savedMatrices={savedMatrices}
+            progress={progress}
+            onRecordDetectorCheck={(payload) =>
+              setProgress((prev) => applyDetectorCheck(prev, payload))
+            }
+            onClearMistakeHistory={() =>
+              setProgress((prev) => ({
+                ...prev,
+                mistakeHistory: [],
+                detectorChecks: [],
+              }))
+            }
+            onSelectModule={navigateTo}
+          />
+        );
+      case 'time-machine':
+        return (
+          <TimeMachineModule
+            historyState={historyState}
+            onUndo={() => setHistoryState((prev) => undoHistory(prev))}
+            onRedo={() => setHistoryState((prev) => redoHistory(prev))}
+            onClearHistory={() => setHistoryState(createInitialHistoryState())}
+            onSelectEntry={(idx) => setHistoryState((prev) => ({ ...prev, cursor: idx }))}
+            onSendToModule={handleSendToModule}
+          />
+        );
+      case 'live-visualizer':
+        return <LiveVisualizerModule savedMatrices={savedMatrices} />;
+      case 'data-converter':
+        return (
+          <DataConverterModule
+            onSendToModule={handleSendToModule}
+            onSaveMatrix={handleSaveMatrix}
+          />
+        );
+      case 'simulator':
+        return <RealWorldSimulatorModule />;
+      case 'beginners-explorer':
+        return <BeginnersExplorerModule onRecordAttempt={handleRecordAttempt} />;
       case 'learning':
         return <LearningModule onSelectModule={navigateTo} />;
+      case 'mission-mode':
+        return (
+          <MissionModeModule
+            progress={progress}
+            onCompleteMission={handleCompleteMission}
+            onRecordAttempt={handleRecordAttempt}
+          />
+        );
+      case 'math-intelligence':
+        return (
+          <MathIntelligenceModule
+            progress={progress}
+            onSelectModule={navigateTo}
+            onResetProgress={() => setProgress(createInitialProgress())}
+          />
+        );
+      case 'ocr-matrix':
+        return (
+          <OcrMatrixModule
+            onSendToModule={handleSendToModule}
+            onSaveMatrix={handleSaveMatrix}
+          />
+        );
+      case 'ai-tutor':
+        return <AiTutorModule onRecordAttempt={handleRecordAttempt} />;
       default:
         return null;
     }
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-theme={theme}>
       <Sidebar
         activeModule={activeModule}
         onSelectModule={navigateTo}
@@ -212,6 +381,8 @@ export default function App() {
           onOpenSidebar={() => setSidebarOpen(true)}
           onOpenLibrary={() => setLibraryOpen(true)}
           savedCount={savedMatrices.length}
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         />
 
         <main className="workspace" key={activeModule}>

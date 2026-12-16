@@ -6,8 +6,21 @@ import {
   Minus,
   X as TimesIcon,
   ArrowLeftRight,
+  FlipHorizontal,
   Calculator,
+  SearchCheck,
+  Compass,
   GraduationCap,
+  History,
+  PlayCircle,
+  FileSpreadsheet,
+  Globe,
+  Rocket,
+  Brain,
+  ScanText,
+  Bot,
+  Sun,
+  Moon,
   Menu,
   X,
   Bookmark,
@@ -23,11 +36,27 @@ export const MODULE_ICONS = {
   subtract: Minus,
   multiply: TimesIcon,
   transpose: ArrowLeftRight,
+  inverse: FlipHorizontal,
   'linear-solver': Calculator,
+  'mistake-detector': SearchCheck,
+  'live-visualizer': PlayCircle,
+  'time-machine': History,
+  'data-converter': FileSpreadsheet,
+  simulator: Globe,
+  'beginners-explorer': Compass,
   learning: GraduationCap,
+  'mission-mode': Rocket,
+  'math-intelligence': Brain,
+  'ocr-matrix': ScanText,
+  'ai-tutor': Bot,
 };
 
-const CATEGORIES = ['Workspace', 'Operations', 'Solvers & Learning'];
+const CATEGORIES = [
+  'Workspace',
+  'Operations',
+  'Solvers & Labs',
+  'Learn & Intelligence',
+];
 
 export function Sidebar({ activeModule, onSelectModule, isOpen, onClose, savedCount }) {
   return (
@@ -48,7 +77,7 @@ export function Sidebar({ activeModule, onSelectModule, isOpen, onClose, savedCo
             </div>
             <div>
               <div className="brand-title">MatrixLab</div>
-              <div className="brand-subtitle">Matrix Operations Studio</div>
+              <div className="brand-subtitle">Matrix Intelligence Lab</div>
             </div>
           </div>
           <button type="button" className="sidebar-close-btn" onClick={onClose} aria-label="Close navigation">
@@ -98,7 +127,14 @@ export function Sidebar({ activeModule, onSelectModule, isOpen, onClose, savedCo
   );
 }
 
-export function Topbar({ activeModule, onOpenSidebar, onOpenLibrary, savedCount }) {
+export function Topbar({
+  activeModule,
+  onOpenSidebar,
+  onOpenLibrary,
+  savedCount,
+  theme = 'dark',
+  onToggleTheme,
+}) {
   const current = MODULE_DEFS.find((m) => m.id === activeModule) || MODULE_DEFS[0];
   return (
     <header className="topbar">
@@ -118,6 +154,18 @@ export function Topbar({ activeModule, onOpenSidebar, onOpenLibrary, savedCount 
       </div>
 
       <div className="topbar-actions">
+        {onToggleTheme && (
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={onToggleTheme}
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          >
+            {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+            <span className="hide-xs">{theme === 'dark' ? 'Light' : 'Dark'}</span>
+          </button>
+        )}
         <button type="button" className="library-pill" onClick={onOpenLibrary}>
           <Bookmark size={15} />
           <span className="hide-xs">Saved Matrices</span>
@@ -134,8 +182,8 @@ export function MobileBottomNav({ activeModule, onSelectModule, onOpenAllModules
   const tabs = [
     { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
     { id: 'add', label: 'Add', icon: Plus },
+    { id: 'inverse', label: 'Inverse', icon: FlipHorizontal },
     { id: 'linear-solver', label: 'Solver', icon: Calculator },
-    { id: 'learning', label: 'Learn', icon: GraduationCap },
   ];
 
   const isCustomActive = !tabs.some((t) => t.id === activeModule);
@@ -289,6 +337,16 @@ export function SavedLibraryDrawer({
                     }}
                   >
                     <ArrowUpRight size={12} /> Transpose
+                  </button>
+                  <button
+                    type="button"
+                    className="chip"
+                    onClick={() => {
+                      onLoadIntoModule(item.grid, 'inverse');
+                      onClose();
+                    }}
+                  >
+                    <ArrowUpRight size={12} /> Inverse
                   </button>
                   <button
                     type="button"
