@@ -140,6 +140,9 @@ export default function MatrixCreatorModule({
                 <button type="button" className="btn btn-sm" onClick={() => onSendToModule(grid, 'transpose')}>
                   <Send size={13} /> Transpose
                 </button>
+                <button type="button" className="btn btn-sm" onClick={() => onSendToModule(grid, 'inverse')}>
+                  <Send size={13} /> Inverse
+                </button>
                 <button type="button" className="btn btn-sm btn-cyan" onClick={() => onSendToModule(grid, 'linear-solver')}>
                   <Send size={13} /> Linear Solver (A)
                 </button>

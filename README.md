@@ -1,16 +1,23 @@
-# MatrixLab – Interactive Matrix Operations, Linear Solver & Learning Mode
+# MatrixLab – Interactive Matrix Intelligence Lab
 
-A responsive, beginner-friendly linear algebra web application built with **React**, **JavaScript**, **CSS**, and **Math.js**, styled with a dark navy and purple dashboard UI.
+A responsive, browser-native mathematics learning and problem-solving platform built with **React**, **Vite**, **Math.js**, and **Tesseract.js**, styled with a dark navy & purple UI (plus Light Mode support).
 
 ## Features
 
-- **Matrix Creator** — Build 1×1 to 8×8 matrices, apply quick presets, save to your local Saved Matrices library, and send directly to any operation or solver.
-- **1. Matrix Addition** — Element-wise $A + B$ with dimension matching, swap, and interactive cell-by-cell arithmetic explanations.
-- **2. Matrix Subtraction** — Element-wise $A - B$ with dimension matching, swap, and interactive cell-by-cell arithmetic explanations.
-- **3. Matrix Multiplication** — Dimension compatibility validator, interactive dot-product breakdown (highlighting Row $i$ of $A$ and Col $j$ of $B$), and 2D transformation preview.
-- **4. Matrix Transpose** — Transpose any $m \times n$ matrix with coordinate correspondence and symmetry / skew-symmetry insights.
-- **5. Linear Equation Solver** — Solve 2-variable, 3-variable, and larger linear systems $Ax = b$ via Gaussian Elimination (REF + back-substitution) or Gauss-Jordan Elimination (RREF), showing coefficient & augmented matrices, every row operation step by step, and detection of unique, infinitely many, and inconsistent systems.
-- **6. Learning Mode** — 12 beginner-friendly lessons (Introduction to Matrices, Types of Matrices, Matrix Order, Addition, Subtraction, Multiplication, Transpose, Determinants, Inverse, Rank & Trace, Eigenvalues & Eigenvectors, Linear Equations) with definitions, formulas, solved examples, simple explanations, and Previous/Next navigation.
+- **Core Matrix Operations** (`Addition`, `Subtraction`, `Multiplication`, `Transpose`, `Inverse Matrix Calculator`) + **Matrix Creator** & **Saved Matrices Library**
+- **Inverse Matrix Calculator** — Square matrices (1×1 to 8×8), side-by-side original and inverse matrices, determinant check, singular (`det(A) = 0`) detection, step-by-step 2×2 formula & Gauss-Jordan `[A | I] → [I | A⁻¹]` steps, English/Hinglish explanations, Try Yourself practice, and Reset/Clear controls.
+- **Beginners Explorer** — Zero-prior-knowledge interactive learning dashboard with English & Hinglish explanations, live row/column/cell playground, progressive hints, MCQ & numerical practice, and unlockable Beginner/Intermediate/Advanced levels.
+- **Beginner Mode (Explain Like I'm a Beginner)** — Embedded inside operations with Simple English & Hinglish explanations, WHY behind each step, real-life examples, progressive hints, and Beginner/Intermediate/Advanced *Try Yourself* practice.
+- **Linear Equation Solver** — 2-variable, 3-variable, and larger systems using Gaussian Elimination (REF + Back-Substitution) and Gauss-Jordan Elimination (RREF), detecting unique, infinite, and inconsistent systems.
+- **Smart Mistake Detector** — Automatic mathematical checking across Addition, Subtraction, Multiplication, Transpose, Inverse, and Linear Solver, highlighting exact cell errors, explaining why in English & Hinglish, revealing hints before answers, and generating **Your Mistake Report**.
+- **Learning Mode** — 12 structured undergraduate lessons with definitions, formulas, solved examples, simple explanations, and Previous/Next navigation.
+- **Live Matrix Visualizer** — Animated row/column step-by-step playback with Play, Pause, Reset, and speed controls.
+- **Data to Matrix Converter** — CSV upload/preview, numeric validation, column statistics, heatmaps, and direct transfer to operations.
+- **Calculation Time Machine** — Snapshot history, Undo/Redo, step-by-step replay, and matrix editing.
+- **Real-World Matrix Simulator** — Interactive Traffic Network, Social Network ($A^2$), Population Shift (Markov $T^k$), and Resource Cost models.
+- **Matrix Mission Mode & Personal Math Intelligence** — Unlockable missions, badges, local browser progress tracking (`localStorage`), accuracy charts, and weak-topic practice recommendations.
+- **Handwriting to Matrix (OCR)** — Browser-side `tesseract.js` OCR extraction with editable matrix correction.
+- **Matrix AI Tutor** — Offline Rule-Based Tutor Mode (English & Hinglish + inline Math.js calculations) with optional Gemini API key configuration.
 
 ## Local Development & Testing
 
@@ -23,10 +30,8 @@ npm run build
 
 ## Vercel Deployment
 
-The project includes `vercel.json` configured for Vite (`dist` output directory and SPA rewrites):
+Configured with `vercel.json` (`vite` preset, `npm run build`, `dist` output directory, SPA rewrites):
 
 ```bash
 npx vercel --prod
 ```
-
-Or connect the repository directly in the Vercel dashboard (Framework Preset: **Vite**, Build Command: `npm run build`, Output Directory: `dist`).
